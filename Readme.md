@@ -1,7 +1,8 @@
-# Aspire.HealthChecks.Kubernetes
+# <img src="logo/Aspire.HealthChecks.Kubernetes-256.png" alt="Aspire.HealthChecks.Kubernetes logo" width="50" /> Aspire.HealthChecks.Kubernetes
 [![NuGet](https://img.shields.io/nuget/v/HealthChecks.Kubernetes.Aspire.svg)](https://www.nuget.org/packages/HealthChecks.Kubernetes.Aspire/)
 [![NuGetDownloads](https://img.shields.io/nuget/dt/HealthChecks.Kubernetes.Aspire.svg)](https://www.nuget.org/packages/HealthChecks.Kubernetes.Aspire/)
 [![License: Unlicense](https://img.shields.io/badge/license-Unlicense-blue.svg)](LICENSE)
+[Project page](https://wertzui.github.io/Aspire.HealthChecks.Kubernetes/)
 
 Aspire.HealthChecks.Kubernetes provides extension methods to easily add Kubernetes-related probes and health checks to your ASP.NET Core applications and the Aspire Dashboard.
 These health checks help monitor the health of your application in a Kubernetes environment by checking the status of the Kubernetes API, nodes, and pods.

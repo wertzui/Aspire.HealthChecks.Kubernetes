@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aspire.HealthChecks.Kubernetes – startup, live and ready probes for ASP.NET Core and Aspire</title>
+  <meta name="description" content="Aspire.HealthChecks.Kubernetes maps /health/startup, /health/live and /health/ready in ASP.NET Core applications, answers them with the health checks tagged startup, live or ready, and declares the same paths as Kubernetes probes and Aspire Dashboard health checks.">
+  <meta name="theme-color" content="#121026">
+  <link rel="canonical" href="https://wertzui.github.io/Aspire.HealthChecks.Kubernetes/">
+  <meta property="og:title" content="Aspire.HealthChecks.Kubernetes – startup, live and ready probes">
+  <meta property="og:description" content="Health check endpoints for Kubernetes probes in ASP.NET Core, with Aspire AppHost extensions for probes and dashboard health checks.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://wertzui.github.io/Aspire.HealthChecks.Kubernetes/">
+  <meta property="og:image" content="https://wertzui.github.io/Aspire.HealthChecks.Kubernetes/assets/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Aspire.HealthChecks.Kubernetes – startup, live and ready probes">
+  <meta name="twitter:description" content="Health check endpoints for Kubernetes probes in ASP.NET Core, with Aspire AppHost extensions for probes and dashboard health checks.">
+  <meta name="twitter:image" content="https://wertzui.github.io/Aspire.HealthChecks.Kubernetes/assets/og-card.png">
+  <link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+  <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="#top" data-hover-logo="assets/logo-animated.svg"><img src="assets/logo.svg" alt="Aspire.HealthChecks.Kubernetes logo" width="30" height="30"><span>Aspire<b>.HealthChecks.</b>Kubernetes</span></a>
+    <nav class="links" aria-label="Sections">
+      <a href="#install">Installation</a>
+      <a href="#probes">Probes</a>
+      <a href="#app">Application</a>
+      <a href="#apphost">AppHost</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#kubernetes">Kubernetes</a>
+      <a href="#reference">Reference</a>
+    </nav>
+    <div class="ext">
+      <a href="https://www.nuget.org/packages/HealthChecks.Kubernetes.Aspire">NuGet</a>
+      <a class="hl" href="https://github.com/wertzui/Aspire.HealthChecks.Kubernetes">GitHub ↗</a>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- ======================= HERO ======================= -->
+<section class="hero" id="top" style="padding-top:56px">
+  <div class="wrap hero-grid">
+    <div>
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="assets/logo.svg"><img class="mark" src="assets/logo-animated.svg" alt="" width="76" height="76"></picture>
+      <h1><span>Aspire.</span><span>HealthChecks.</span><span class="g">Kubernetes</span></h1>
+      <p class="tagline">Startup, live and ready probes for ASP.NET Core and Aspire.</p>
+      <p class="lead">
+        The application package maps <code>/health/startup</code>, <code>/health/live</code> and <code>/health/ready</code> and answers each path with the health checks that carry the matching tag.
+        The AppHost package declares the same three paths as Kubernetes probes and as health checks in the Aspire Dashboard.
+      </p>
+      <div class="installs">
+        <p class="inst-l">Application project</p>
+        <div class="install">
+          <span class="prompt">$</span>
+          <code id="install-app">dotnet add package HealthChecks.Kubernetes.Aspire</code>
+          <button class="copy" type="button" data-copy="#install-app">COPY</button>
+        </div>
+        <p class="inst-l">AppHost project</p>
+        <div class="install">
+          <span class="prompt">$</span>
+          <code id="install-host">dotnet add package HealthChecks.Kubernetes.Aspire.Hosting</code>
+          <button class="copy" type="button" data-copy="#install-host">COPY</button>
+        </div>
+      </div>
+      <div class="cta">
+        <a class="btn primary" href="#install">Quick start</a>
+        <a class="btn" href="https://github.com/wertzui/Aspire.HealthChecks.Kubernetes#readme">Documentation</a>
+        <a class="btn" href="https://github.com/wertzui/Aspire.HealthChecks.Kubernetes">Source</a>
+      </div>
+      <div class="badges">
+        <a href="https://www.nuget.org/packages/HealthChecks.Kubernetes.Aspire"><img alt="HealthChecks.Kubernetes.Aspire on NuGet" src="https://img.shields.io/nuget/v/HealthChecks.Kubernetes.Aspire?logo=nuget&label=App&color=512BD4&labelColor=1b1838"></a>
+        <a href="https://www.nuget.org/packages/HealthChecks.Kubernetes.Aspire.Hosting"><img alt="HealthChecks.Kubernetes.Aspire.Hosting on NuGet" src="https://img.shields.io/nuget/v/HealthChecks.Kubernetes.Aspire.Hosting?logo=nuget&label=Hosting&color=326CE5&labelColor=1b1838"></a>
+        <a href="https://www.nuget.org/packages/HealthChecks.Kubernetes.Aspire"><img alt="NuGet downloads" src="https://img.shields.io/nuget/dt/HealthChecks.Kubernetes.Aspire?label=downloads&color=7455DD&labelColor=1b1838"></a>
+        <a href="https://github.com/wertzui/Aspire.HealthChecks.Kubernetes/blob/main/LICENSE"><img alt="License: Unlicense" src="https://img.shields.io/badge/license-Unlicense-9780E5?labelColor=1b1838"></a>
+      </div>
+    </div>
+
+    <div>
+      <div class="win monitor reveal" id="monitor">
+        <div class="win-bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="tabbar" role="group" aria-label="Example states"></div>
+        </div>
+        <div class="mon-body">
+          <div class="lane ok">
+            <div class="lane-h"><span class="pn">Startup</span><span class="chip"></span></div>
+            <div class="lane-m"><code>GET /health/startup</code> · tag <code>startup</code></div>
+            <svg class="ecg" viewBox="0 0 1200 48" preserveAspectRatio="xMinYMid slice" aria-hidden="true"></svg>
+          </div>
+          <div class="lane ok">
+            <div class="lane-h"><span class="pn">Live</span><span class="chip"></span></div>
+            <div class="lane-m"><code>GET /health/live</code> · tag <code>live</code></div>
+            <svg class="ecg" viewBox="0 0 1200 48" preserveAspectRatio="xMinYMid slice" aria-hidden="true"></svg>
+          </div>
+          <div class="lane ok">
+            <div class="lane-h"><span class="pn">Ready</span><span class="chip"></span></div>
+            <div class="lane-m"><code>GET /health/ready</code> · tag <code>ready</code></div>
+            <svg class="ecg" viewBox="0 0 1200 48" preserveAspectRatio="xMinYMid slice" aria-hidden="true"></svg>
+          </div>
+        </div>
+        <div class="mon-foot"><b>Checks:</b> Warm-up [startup] · Process [live] · Database [ready]</div>
+      </div>
+      <p class="prov">Status codes of a sample application, see <a href="#probes">Probe endpoints</a>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= INSTALLATION ======================= -->
+<section id="install">
+  <div class="wrap">
+    <p class="kicker reveal"><b>01</b> · packages</p>
+    <h2 class="reveal">Installation</h2>
+    <p class="lead reveal">Three NuGet packages are published. The application and the AppHost each reference one; the shared package is restored as a dependency of both.</p>
+
+    <div class="cards">
+      <div class="card reveal">
+        <h3>HealthChecks.Kubernetes.Aspire</h3>
+        <p>Adds <code>UseKubernetesHealthChecks()</code> for <code>IApplicationBuilder</code>. It maps the three endpoints and filters the registered health checks by tag.</p>
+        <div class="meta"><b>Project:</b> ASP.NET Core application<br><b>Target:</b> net10.0</div>
+      </div>
+      <div class="card c2 reveal">
+        <h3>HealthChecks.Kubernetes.Aspire.Hosting</h3>
+        <p>Adds <code>WithKubernetesHealthProbes()</code> and <code>WithKubernetesHealthChecks()</code> for Aspire resources, and the <code>HealthProbeConfiguration</code> record.</p>
+        <div class="meta"><b>Project:</b> Aspire AppHost<br><b>Target:</b> net11.0</div>
+      </div>
+      <div class="card c3 reveal">
+        <h3>HealthChecks.Kubernetes.Aspire.Common</h3>
+        <p>Contains <code>Constants</code> with the tag names and endpoint paths used by both packages. Application code uses it to tag its own health checks.</p>
+        <div class="meta"><b>Project:</b> restored transitively<br><b>Target:</b> net10.0</div>
+      </div>
+    </div>
+
+    <div class="split">
+      <div class="win reveal">
+        <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">ASP.NET Core application</span><button class="copy" type="button" data-copy-code="cmds">COPY</button></div>
+        <div class="code" data-lang="sh">
+          <script type="text/plain">
+$ dotnet add package HealthChecks.Kubernetes.Aspire
+          </script>
+        </div>
+      </div>
+      <div class="win reveal">
+        <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">Aspire AppHost</span><button class="copy" type="button" data-copy-code="cmds">COPY</button></div>
+        <div class="code" data-lang="sh">
+          <script type="text/plain">
+$ dotnet add package HealthChecks.Kubernetes.Aspire.Hosting
+          </script>
+        </div>
+      </div>
+    </div>
+    <p class="prov">The application package does not depend on Aspire. It can be used without an AppHost.</p>
+  </div>
+</section>
+
+<!-- ======================= PROBES ======================= -->
+<section id="probes">
+  <div class="wrap">
+    <p class="kicker reveal"><b>02</b> · endpoints</p>
+    <h2 class="reveal">Probe endpoints</h2>
+    <p class="lead reveal">
+      <code>UseKubernetesHealthChecks()</code> registers one health check endpoint per probe.
+      The library contains no health checks of its own. An endpoint runs every registration whose tags contain the tag of that probe.
+    </p>
+
+    <div class="tscroll reveal">
+      <table>
+        <thead><tr><th>Probe</th><th>Path</th><th>Tag</th><th>Kubernetes field</th><th>Aspire <code>ProbeType</code></th></tr></thead>
+        <tbody>
+          <tr><td>Startup</td><td>/health/startup</td><td>startup</td><td class="m">startupProbe</td><td class="m">Startup</td></tr>
+          <tr><td>Live</td><td>/health/live</td><td>live</td><td class="m">livenessProbe</td><td class="m">Liveness</td></tr>
+          <tr><td>Ready</td><td>/health/ready</td><td>ready</td><td class="m">readinessProbe</td><td class="m">Readiness</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="split">
+      <div class="reveal">
+        <h3 style="margin-top:0">Meaning of the probes</h3>
+        <ul class="plain">
+          <li><b>Startup</b> verifies that the application has started correctly.</li>
+          <li><b>Live</b> verifies that the application is running and accepting requests.</li>
+          <li><b>Ready</b> verifies that the application can serve traffic.</li>
+        </ul>
+        <p class="dim">What a probe verifies is defined by the health checks the application registers with its tag.</p>
+      </div>
+      <div class="reveal">
+        <h3 style="margin-top:0">Constants</h3>
+        <p>Paths and tags are public constants of the <code>Constants</code> class in the namespace <code class="wrap">Aspire.HealthChecks.Kubernetes.Common</code>.</p>
+        <div class="tscroll" style="margin:0">
+          <table>
+            <thead><tr><th>Constant</th><th>Value</th></tr></thead>
+            <tbody>
+              <tr><td>StartupTag</td><td class="m">"startup"</td></tr>
+              <tr><td>LiveTag</td><td class="m">"live"</td></tr>
+              <tr><td>ReadyTag</td><td class="m">"ready"</td></tr>
+              <tr><td>StartupPath</td><td class="m">"/health/startup"</td></tr>
+              <tr><td>LivePath</td><td class="m">"/health/live"</td></tr>
+              <tr><td>ReadyPath</td><td class="m">"/health/ready"</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="reveal">Responses</h3>
+    <p class="reveal">
+      Status codes follow the ASP.NET Core health check middleware: <code>Healthy</code> and <code>Degraded</code> return 200, <code>Unhealthy</code> returns 503.
+      The body is the plain text status name.
+    </p>
+    <div data-tabs class="reveal">
+      <div class="tabs" role="tablist" aria-label="Responses">
+        <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="r-ok">200 Healthy</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="r-bad">503 Unhealthy</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="r-deg">200 Degraded</button>
+      </div>
+      <div class="panels">
+        <div class="panel active" id="r-ok">
+          <div class="win">
+            <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">curl · all checks of the tag healthy</span></div>
+            <div class="code" data-lang="http">
+              <script type="text/plain">
+$ curl -i http://localhost:5188/health/live
+HTTP/1.1 200 OK
+Content-Type: text/plain
+Date: Tue, 15 Dec 2026 19:27:44 GMT
+Server: Kestrel
+Cache-Control: no-store, no-cache
+Expires: Thu, 01 Jan 1970 00:00:00 GMT
+Pragma: no-cache
+Transfer-Encoding: chunked
+
+Healthy
+              </script>
+            </div>
+          </div>
+        </div>
+        <div class="panel" id="r-bad">
+          <div class="win">
+            <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">curl · a check of the tag is unhealthy</span></div>
+            <div class="code" data-lang="http">
+              <script type="text/plain">
+$ curl -i http://localhost:5188/health/ready
+HTTP/1.1 503 Service Unavailable
+Content-Type: text/plain
+Date: Tue, 15 Dec 2026 19:27:46 GMT
+Server: Kestrel
+Cache-Control: no-store, no-cache
+Expires: Thu, 01 Jan 1970 00:00:00 GMT
+Pragma: no-cache
+Transfer-Encoding: chunked
+
+Unhealthy
+              </script>
+            </div>
+          </div>
+        </div>
+        <div class="panel" id="r-deg">
+          <div class="win">
+            <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">curl · a check of the tag returns Degraded</span></div>
+            <div class="code" data-lang="http">
+              <script type="text/plain">
+$ curl -i http://localhost:5188/health/ready
+HTTP/1.1 200 OK
+Content-Type: text/plain
+Date: Tue, 15 Dec 2026 19:34:51 GMT
+Server: Kestrel
+Cache-Control: no-store, no-cache
+Expires: Thu, 01 Jan 1970 00:00:00 GMT
+Pragma: no-cache
+Transfer-Encoding: chunked
+
+Degraded
+              </script>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="prov">Captured from a sample application built against the 3.0.0 sources, listening on port 5188. The unhealthy response comes from a <code>ready</code> check that reported <code>Unhealthy</code>.</p>
+  </div>
+</section>
+
+<!-- ======================= APPLICATION ======================= -->
+<section id="app">
+  <div class="wrap">
+    <p class="kicker reveal"><b>03</b> · application</p>
+    <h2 class="reveal">ASP.NET Core application</h2>
+    <p class="lead reveal">
+      The application registers the health check services, adds its own checks with a tag from <code>Constants</code> and calls <code>UseKubernetesHealthChecks()</code> after building the app.
+      A check without one of the three tags is not part of any probe endpoint.
+    </p>
+
+    <div class="split">
+      <div class="win reveal">
+        <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">Program.cs</span><button class="copy" type="button" data-copy-code="all">COPY</button></div>
+        <div class="code" data-lang="cs">
+          <script type="text/plain">
+using Aspire.HealthChecks.Kubernetes.Common;
+using Microsoft.Extensions.Diagnostics.HealthChecks;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddHealthChecks()
+    .AddCheck<WarmupCheck>("Warm-up", tags: [Constants.StartupTag])
+    .AddCheck("Process", () => HealthCheckResult.Healthy(),
+        tags: [Constants.LiveTag])
+    .AddCheck<DatabaseCheck>("Database", tags: [Constants.ReadyTag]);
+
+var app = builder.Build();
+
+// maps /health/startup, /health/live and /health/ready
+app.UseKubernetesHealthChecks();
+
+await app.RunAsync();
+          </script>
+        </div>
+      </div>
+      <div class="win reveal">
+        <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">DatabaseCheck.cs</span><button class="copy" type="button" data-copy-code="all">COPY</button></div>
+        <div class="code" data-lang="cs">
+          <script type="text/plain">
+sealed class DatabaseCheck(IConfiguration config) : IHealthCheck
+{
+    public Task<HealthCheckResult> CheckHealthAsync(
+        HealthCheckContext context,
+        CancellationToken cancellationToken = default)
+    {
+        var ok = config.GetValue("Demo:DatabaseAvailable", true);
+
+        return Task.FromResult(ok
+            ? HealthCheckResult.Healthy()
+            : HealthCheckResult.Unhealthy("Database unreachable"));
+    }
+}
+
+// A registration can carry several tags. It then answers
+// every endpoint whose tag it contains:
+//
+//   .AddCheck<DatabaseCheck>("Database",
+//       tags: [Constants.LiveTag, Constants.ReadyTag])
+          </script>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="reveal"><span class="m">UseKubernetesHealthChecks</span> parameters</h3>
+    <dl class="opts reveal">
+      <dt>app</dt>
+      <dd>The <code>IApplicationBuilder</code>. The method returns it so that calls can be chained.</dd>
+      <dt>configureOptions</dt>
+      <dd>Optional <code>Action&lt;HealthCheckOptions&gt;</code>. It runs once for each of the three endpoints, after the tag predicate has been set. Use it for settings such as <code>ResultStatusCodes</code> or <code>ResponseWriter</code>.</dd>
+    </dl>
+    <div class="win reveal">
+      <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">Program.cs · configureOptions</span><button class="copy" type="button" data-copy-code="all">COPY</button></div>
+      <div class="code h-s" data-lang="cs">
+        <script type="text/plain">
+// Degraded answers with 503 instead of 200 on all three endpoints
+app.UseKubernetesHealthChecks(o =>
+    o.ResultStatusCodes[HealthStatus.Degraded] = StatusCodes.Status503ServiceUnavailable);
+        </script>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================= APPHOST ======================= -->
+<section id="apphost">
+  <div class="wrap">
+    <p class="kicker reveal"><b>04</b> · apphost</p>
+    <h2 class="reveal">Aspire AppHost</h2>
+    <p class="lead reveal">
+      The hosting package adds two extension methods to Aspire resource builders.
+      <code>WithKubernetesHealthProbes()</code> declares the three probes on a resource.
+      <code>WithKubernetesHealthChecks()</code> registers only the HTTP health checks and is the method for resources without probe support, such as <code>ExternalServiceResource</code>.
+    </p>
+
+    <div class="split">
+      <div class="col">
+        <div class="win reveal">
+          <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">AppHost/Program.cs · WithKubernetesHealthProbes</span><button class="copy" type="button" data-copy-code="all">COPY</button></div>
+          <div class="code" data-lang="cs">
+            <script type="text/plain">
+var builder = DistributedApplication.CreateBuilder(args);
+
+builder.AddDotnetProject("sampleapi", "../SampleApi/SampleApi.csproj")
+    .WithHttpEndpoint(env: "ASPNETCORE_HTTP_PORTS")
+    .WithKubernetesHealthProbes();
+
+builder.Build().Run();
+            </script>
+          </div>
+        </div>
+        <div class="win reveal">
+          <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">AppHost/Program.cs · WithKubernetesHealthChecks</span><button class="copy" type="button" data-copy-code="all">COPY</button></div>
+          <div class="code" data-lang="cs">
+            <script type="text/plain">
+var builder = DistributedApplication.CreateBuilder(args);
+
+builder.AddExternalService("legacy-api", "http://localhost:5190")
+    .WithKubernetesHealthChecks();
+
+// paths can be replaced:
+//   .WithKubernetesHealthChecks(startupPath: "/startup",
+//       livePath: "/live", readyPath: "/ready")
+
+builder.Build().Run();
+            </script>
+          </div>
+        </div>
+      </div>
+      <div class="win reveal">
+        <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">AppHost/Program.cs · HealthProbeConfiguration</span><button class="copy" type="button" data-copy-code="all">COPY</button></div>
+        <div class="code" data-lang="cs">
+          <script type="text/plain">
+var builder = DistributedApplication.CreateBuilder(args);
+
+builder.AddDotnetProject("sampleapi", "../SampleApi/SampleApi.csproj")
+    .WithHttpEndpoint(env: "ASPNETCORE_HTTP_PORTS")
+    .WithKubernetesHealthProbes(
+        startupConfig: new HealthProbeConfiguration
+        {
+            Path = "/health/startup",
+            InitialDelaySeconds = 2,
+            PeriodSeconds = 2,
+            FailureThreshold = 30
+        },
+        readyConfig: new HealthProbeConfiguration
+        {
+            Path = "/health/ready",
+            PeriodSeconds = 10,
+            TimeoutSeconds = 3
+        });
+
+builder.Build().Run();
+          </script>
+        </div>
+      </div>
+    </div>    <p class="prov"><code>AddDotnetProject</code> comes from the <code>Aspire.Hosting.Dotnet</code> package. Both methods work on any resource that satisfies the constraints listed in the <a href="#reference">reference</a>.</p>
+
+    <h3 class="reveal">What each method registers</h3>
+    <div class="tscroll reveal">
+      <table>
+        <thead><tr><th>Method</th><th>Calls three times</th><th>Resource constraint</th><th>Used for</th></tr></thead>
+        <tbody>
+          <tr><td>WithKubernetesHealthProbes</td><td class="m">WithHttpProbe(ProbeType.Startup / Liveness / Readiness, …)</td><td class="m">IResourceWithEndpoints, IResourceWithProbes</td><td>Kubernetes probes in published manifests and dashboard health checks</td></tr>
+          <tr><td>WithKubernetesHealthChecks</td><td class="m">WithHttpHealthCheck(path)</td><td class="m">IResourceWithEndpoints, plus a separate overload for ExternalServiceResource</td><td>Dashboard health checks only</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="reveal"><span class="m">HealthProbeConfiguration</span></h3>
+    <p class="reveal">Settings for one probe. Each property is nullable and is passed on to <code>WithHttpProbe</code> unchanged. Without a configuration argument the method uses <code>HealthProbeConfiguration.Defaults</code>, which set only the path.</p>
+    <dl class="opts reveal">
+      <dt>Path</dt><dd>Path of the probe request. Defaults: <code>/health/startup</code>, <code>/health/live</code>, <code>/health/ready</code>.</dd>
+      <dt>InitialDelaySeconds</dt><dd>Delay before the probe is called for the first time.</dd>
+      <dt>PeriodSeconds</dt><dd>Period between probes.</dd>
+      <dt>TimeoutSeconds</dt><dd>Number of seconds after which the probe times out.</dd>
+      <dt>FailureThreshold</dt><dd>Number of consecutive failures after which the check counts as failed.</dd>
+      <dt>SuccessThreshold</dt><dd>Minimum consecutive successes for the probe to count as successful after a failure.</dd>
+      <dt>EndpointName</dt><dd>Name of the resource endpoint the probe uses.</dd>
+    </dl>
+  </div>
+</section>
+
+<!-- ======================= DASHBOARD ======================= -->
+<section id="dashboard">
+  <div class="wrap">
+    <p class="kicker reveal"><b>05</b> · dashboard</p>
+    <h2 class="reveal">Aspire Dashboard</h2>
+    <p class="lead reveal">
+      Both AppHost methods register HTTP health checks for the three paths.
+      The AppHost requests them, and the dashboard lists them in the <b>Health checks</b> section of the resource details.
+      A failing check sets the health state of the resource to Unhealthy.
+    </p>
+
+    <div class="win reveal">
+      <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">AppHost/Program.cs · both resources</span><button class="copy" type="button" data-copy-code="all">COPY</button></div>
+      <div class="code" data-lang="cs">
+        <script type="text/plain">
+var builder = DistributedApplication.CreateBuilder(args);
+
+// project resource: probes and dashboard health checks
+builder.AddDotnetProject("sampleapi", "../SampleApi/SampleApi.csproj")
+    .WithHttpEndpoint(env: "ASPNETCORE_HTTP_PORTS")
+    .WithKubernetesHealthProbes();
+
+// external service: dashboard health checks only
+builder.AddExternalService("legacy-api", "http://localhost:5190")
+    .WithKubernetesHealthChecks();
+
+builder.Build().Run();
+        </script>
+      </div>
+    </div>
+    <div class="win reveal" style="margin-top:16px">
+      <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">Aspire Dashboard · resource details · Health checks</span></div>
+      <div class="code" data-lang="dash">
+        <script type="text/plain">
+sampleapi  Running  Project  ·  Health state: Healthy
+  sampleapi_http_/health/live_200_check       Healthy
+  sampleapi_http_/health/ready_200_check      Healthy
+  sampleapi_http_/health/startup_200_check    Healthy
+
+legacy-api  Running (Unhealthy)  ExternalService  ·  Health state: Unhealthy
+  legacy-api_external_/health/live_200_check       Healthy
+  legacy-api_external_/health/ready_200_check      Unhealthy
+      Request to http://localhost:5190/health/ready returned 503 ServiceUnavailable
+  legacy-api_external_/health/startup_200_check    Healthy
+        </script>
+      </div>
+    </div>    <p class="prov">Transcribed from the dashboard of Aspire 17.0.1. The <code>sampleapi</code> process serves all checks as healthy. The service at port 5190 is a second instance whose <code>ready</code> check reports <code>Unhealthy</code>.</p>
+
+    <h3 class="reveal">Health check keys</h3>
+    <p class="reveal">The key of each check is built by Aspire from the resource name, the endpoint name, the path and the expected status code: <code>&lt;resource&gt;_&lt;endpoint&gt;_&lt;path&gt;_200_check</code>. The endpoint name is <code>http</code> for the project and <code>external</code> for the external service. A resource has one check per path, so it takes either <code>WithKubernetesHealthProbes()</code> or <code>WithKubernetesHealthChecks()</code>.</p>
+  </div>
+</section>
+
+<!-- ======================= KUBERNETES ======================= -->
+<section id="kubernetes">
+  <div class="wrap">
+    <p class="kicker reveal"><b>06</b> · manifest</p>
+    <h2 class="reveal">Kubernetes manifest</h2>
+    <p class="lead reveal">
+      With <code>Aspire.Hosting.Kubernetes</code> in the AppHost, publishing writes a Helm chart.
+      The container of a resource that uses <code>WithKubernetesHealthProbes()</code> receives <code>startupProbe</code>, <code>livenessProbe</code> and <code>readinessProbe</code> entries that point at the three paths on the HTTP endpoint port.
+    </p>
+
+    <div data-tabs class="reveal">
+      <div class="tabs" role="tablist" aria-label="Manifest variants">
+        <button class="tab active" type="button" role="tab" aria-selected="true" data-tab="k-def">Default probes</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="k-cfg">Probe settings</button>
+        <button class="tab" type="button" role="tab" aria-selected="false" data-tab="k-plain">Plain container spec</button>
+      </div>
+      <div class="panels">
+        <div class="panel active" id="k-def">
+          <div class="win">
+            <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">templates/sampleapi/deployment.yaml · containers</span><button class="copy" type="button" data-copy-code="all">COPY</button></div>
+            <div class="code" data-lang="yaml">
+              <script type="text/plain">
+containers:
+  - image: "{{ .Values.parameters.sampleapi.sampleapi_image }}"
+    livenessProbe:
+      failureThreshold: 3
+      successThreshold: 1
+      initialDelaySeconds: 5
+      periodSeconds: 5
+      timeoutSeconds: 1
+      httpGet:
+        scheme: "http"
+        path: "/health/live"
+        port: {{ .Values.parameters.sampleapi.port_http | int }}
+    name: "sampleapi"
+    readinessProbe:
+      failureThreshold: 3
+      successThreshold: 1
+      initialDelaySeconds: 5
+      periodSeconds: 5
+      timeoutSeconds: 1
+      httpGet:
+        scheme: "http"
+        path: "/health/ready"
+        port: {{ .Values.parameters.sampleapi.port_http | int }}
+    startupProbe:
+      failureThreshold: 3
+      successThreshold: 1
+      initialDelaySeconds: 5
+      periodSeconds: 5
+      timeoutSeconds: 1
+      httpGet:
+        scheme: "http"
+        path: "/health/startup"
+        port: {{ .Values.parameters.sampleapi.port_http | int }}
+    envFrom:
+      - configMapRef:
+          name: "sampleapi-config"
+    ports:
+      - name: "http"
+        protocol: "TCP"
+        containerPort: {{ .Values.parameters.sampleapi.port_http | int }}
+    imagePullPolicy: "IfNotPresent"
+              </script>
+            </div>
+          </div>
+        </div>
+        <div class="panel" id="k-cfg">
+          <div class="win">
+            <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">templates/sampleapi/deployment.yaml · with HealthProbeConfiguration</span><button class="copy" type="button" data-copy-code="all">COPY</button></div>
+            <div class="code" data-lang="yaml">
+              <script type="text/plain">
+# startupConfig: InitialDelaySeconds = 2, PeriodSeconds = 2, FailureThreshold = 30
+# readyConfig:   PeriodSeconds = 10, TimeoutSeconds = 3
+containers:
+  - image: "{{ .Values.parameters.sampleapi.sampleapi_image }}"
+    livenessProbe:
+      failureThreshold: 3
+      successThreshold: 1
+      initialDelaySeconds: 5
+      periodSeconds: 5
+      timeoutSeconds: 1
+      httpGet:
+        scheme: "http"
+        path: "/health/live"
+        port: {{ .Values.parameters.sampleapi.port_http | int }}
+    name: "sampleapi"
+    readinessProbe:
+      failureThreshold: 3
+      successThreshold: 1
+      initialDelaySeconds: 5
+      periodSeconds: 10
+      timeoutSeconds: 3
+      httpGet:
+        scheme: "http"
+        path: "/health/ready"
+        port: {{ .Values.parameters.sampleapi.port_http | int }}
+    startupProbe:
+      failureThreshold: 30
+      successThreshold: 1
+      initialDelaySeconds: 2
+      periodSeconds: 2
+      timeoutSeconds: 1
+      httpGet:
+        scheme: "http"
+        path: "/health/startup"
+        port: {{ .Values.parameters.sampleapi.port_http | int }}
+              </script>
+            </div>
+          </div>
+        </div>
+        <div class="panel" id="k-plain">
+          <div class="win">
+            <div class="win-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="ttl">deployment.yaml · values filled in</span><button class="copy" type="button" data-copy-code="all">COPY</button></div>
+            <div class="code" data-lang="yaml">
+              <script type="text/plain">
+# Same probes with the values of the generated chart:
+# port_http: 8080, image sampleapi:latest
+containers:
+  - name: sampleapi
+    image: sampleapi:latest
+    ports:
+      - name: http
+        containerPort: 8080
+    startupProbe:
+      httpGet:
+        path: /health/startup
+        port: 8080
+      initialDelaySeconds: 5
+      periodSeconds: 5
+      timeoutSeconds: 1
+      failureThreshold: 3
+    livenessProbe:
+      httpGet:
+        path: /health/live
+        port: 8080
+      initialDelaySeconds: 5
+      periodSeconds: 5
+      timeoutSeconds: 1
+      failureThreshold: 3
+    readinessProbe:
+      httpGet:
+        path: /health/ready
+        port: 8080
+      initialDelaySeconds: 5
+      periodSeconds: 5
+      timeoutSeconds: 1
+      failureThreshold: 3
+              </script>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="prov">Output of publishing a sample AppHost with <code>Aspire.Hosting.Kubernetes</code> 17.0.1 and <code>AddKubernetesEnvironment("k8s")</code>. The values for properties that <code>HealthProbeConfiguration</code> leaves unset (3, 1, 5, 5, 1) come from the Aspire Kubernetes publisher. The chart's <code>values.yaml</code> sets <code>port_http</code> to 8080.</p>
+
+    <div class="note b reveal"><strong>Paths</strong>The probe paths of <code>HealthProbeConfiguration.Defaults</code> and the endpoints mapped by <code>UseKubernetesHealthChecks()</code> both come from <code>Constants</code>, so the manifest and the application use the same three paths.</div>
+  </div>
+</section>
+
+<!-- ======================= REFERENCE ======================= -->
+<section id="reference">
+  <div class="wrap">
+    <p class="kicker reveal"><b>07</b> · reference</p>
+    <h2 class="reveal">Reference</h2>
+
+    <h3 class="reveal">Public API</h3>
+    <div class="tscroll wf reveal">
+      <table>
+        <thead><tr><th>Package</th><th>Namespace</th><th>Member</th></tr></thead>
+        <tbody>
+          <tr><td>HealthChecks.Kubernetes.Aspire</td><td class="m">Microsoft.AspNetCore.Builder</td><td class="sig">IApplicationBuilder UseKubernetesHealthChecks(
+    this IApplicationBuilder app,
+    Action&lt;HealthCheckOptions&gt;? configureOptions = null)</td></tr>
+          <tr><td>HealthChecks.Kubernetes.Aspire.Hosting</td><td class="m">Aspire.Hosting</td><td class="sig">IResourceBuilder&lt;T&gt; WithKubernetesHealthProbes&lt;T&gt;(
+    this IResourceBuilder&lt;T&gt; builder,
+    HealthProbeConfiguration? startupConfig = null,
+    HealthProbeConfiguration? liveConfig = null,
+    HealthProbeConfiguration? readyConfig = null)
+    where T : IResourceWithEndpoints, IResourceWithProbes</td></tr>
+          <tr><td></td><td class="m">Aspire.Hosting</td><td class="sig">IResourceBuilder&lt;T&gt; WithKubernetesHealthChecks&lt;T&gt;(
+    this IResourceBuilder&lt;T&gt; builder,
+    string startupPath = "/health/startup",
+    string livePath = "/health/live",
+    string readyPath = "/health/ready")
+    where T : IResourceWithEndpoints</td></tr>
+          <tr><td></td><td class="m">Aspire.Hosting</td><td class="sig">IResourceBuilder&lt;ExternalServiceResource&gt;
+    WithKubernetesHealthChecks(
+    this IResourceBuilder&lt;ExternalServiceResource&gt; builder,
+    string startupPath = "/health/startup",
+    string livePath = "/health/live",
+    string readyPath = "/health/ready")</td></tr>
+          <tr><td></td><td class="m">Aspire.Hosting</td><td class="sig">record HealthProbeConfiguration
+HealthProbeConfiguration.Defaults.Startup, .Liveness, .Readiness</td></tr>
+          <tr><td>HealthChecks.Kubernetes.Aspire.Common</td><td class="m">Aspire.HealthChecks.Kubernetes.Common</td><td class="sig">static class Constants
+    StartupTag, LiveTag, ReadyTag, StartupPath, LivePath, ReadyPath</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="reveal">Requirements</h3>
+    <div class="tscroll wf reveal">
+      <table>
+        <thead><tr><th>Package</th><th>Version</th><th>Target</th><th>Dependencies</th></tr></thead>
+        <tbody>
+          <tr><td>HealthChecks.Kubernetes.Aspire</td><td class="m">3.0.0</td><td class="m">net10.0</td><td class="m">HealthChecks.Kubernetes.Aspire.Common 3.0.0<br>Microsoft.AspNetCore.Diagnostics.HealthChecks 2.2.0<br>Microsoft.Extensions.DependencyInjection.Abstractions 11.0.1<br>Microsoft.Extensions.Diagnostics.HealthChecks 11.0.1<br>Microsoft.Extensions.Diagnostics.HealthChecks.Abstractions 11.0.1</td></tr>
+          <tr><td>HealthChecks.Kubernetes.Aspire.Hosting</td><td class="m">3.0.0</td><td class="m">net11.0</td><td class="m">HealthChecks.Kubernetes.Aspire.Common 3.0.0<br>Aspire.Hosting 17.0.1</td></tr>
+          <tr><td>HealthChecks.Kubernetes.Aspire.Common</td><td class="m">3.0.0</td><td class="m">net10.0</td><td>none</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="reveal">Links</h3>
+    <ul class="plain reveal">
+      <li><a href="https://github.com/wertzui/Aspire.HealthChecks.Kubernetes">Source repository</a> and <a href="https://github.com/wertzui/Aspire.HealthChecks.Kubernetes#readme">Readme</a></li>
+      <li>NuGet: <a href="https://www.nuget.org/packages/HealthChecks.Kubernetes.Aspire">HealthChecks.Kubernetes.Aspire</a>, <a href="https://www.nuget.org/packages/HealthChecks.Kubernetes.Aspire.Hosting">HealthChecks.Kubernetes.Aspire.Hosting</a>, <a href="https://www.nuget.org/packages/HealthChecks.Kubernetes.Aspire.Common">HealthChecks.Kubernetes.Aspire.Common</a></li>
+      <li><a href="https://github.com/wertzui/Aspire.HealthChecks.Kubernetes/blob/main/LICENSE">Unlicense</a></li>
+    </ul>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <div class="lg" data-hover-logo="assets/logo-animated.svg"><img src="assets/logo.svg" alt="" width="34" height="34"><span>Aspire.HealthChecks.Kubernetes</span></div>
+      <div>Unlicense</div>
+    </div>
+    <div>
+      <a href="https://github.com/wertzui/Aspire.HealthChecks.Kubernetes">GitHub</a>
+      <a href="https://github.com/wertzui/Aspire.HealthChecks.Kubernetes/issues">Issues</a>
+      <a href="https://www.nuget.org/packages/HealthChecks.Kubernetes.Aspire">NuGet</a>
+    </div>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
